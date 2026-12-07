@@ -1,3 +1,7 @@
+# Automatski nastavak grupnog upisa · 07.12.2026.
+
+Pri ručnom ponavljanju korisnik vidi potvrđene redove. Uzrok ponašanja na živom nalogu nije potvrđen. Grupni upis sada koristi isti kraj vremenskog opsega kao Proveri plan i kod nepotvrđenih granica čita istoriju do pet puta. Nema dodatnih pokušaja pisanja. Simulirani test writePlan pokrio je dva uzastopna reda sa zakašnjenjem istorije, izostalu odjavu sa zaustavljanjem i preskakanje već upisanog prvog intervala. Živi grupni upis ovom verzijom nije izvršen.
+
 # Provera posle upisa · 07.12.2026.
 
 Na korisničkom snimku red 2 je već upisan, a obrada je stala na redu 3 posle odgovora na oba zahteva. Stvarni događaji za taj red nisu dostupni u snimku. Čitanje sada traži i narednu sekundu, dok poređenje i dalje završava tačno na kraju intervala. Posle neusaglašenosti jednom se ponavlja samo čitanje, a status navodi da li su pronađeni dodela i odjava. Četiri simulirane provere obuhvataju potvrđen interval, kasnije vidljivu odjavu, izostalu odjavu i oba izostala događaja. Na korisničkom nalogu nije vršen dodatni upis.
