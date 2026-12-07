@@ -416,7 +416,7 @@ async function catalog(){
 async function history(ids,end){
   const result=new Map();
   for(const rid of ids){
-    const v=await api('resource/get_driver_bindings',{resourceId:rid,unitId:0,driverId:0,timeFrom:0,timeTo:end});
+    const v=await api('resource/get_driver_bindings',{resourceId:rid,unitId:0,driverId:0,timeFrom:0,timeTo:Math.min(end+1,4294967295)});
     for(const [did,events] of Object.entries(v)){
       if(!/^\d+$/.test(did)||!Array.isArray(events))throw Error('Neočekivana istorija vozača.');
       const sorted=events.slice().sort((a,b)=>a.t-b.t);
@@ -451,6 +451,7 @@ async function checkPlan(){
     add(groups,'u:'+unit,r);add(groups,'d:'+name,r);
     if(u?.length!==1||d?.length!==1){r.status='Vozilo ili vozač nema jedinstveno podudaranje';continue;}
     r.uid=u[0];r.driver=d[0];r.status=classify(r,h);
+    if(r.status==='Sukob u istoriji')r.status+=' · '+describeHistory(r,h);
   }
   for(const rows of groups.values()){
     let last;
@@ -464,6 +465,21 @@ async function checkPlan(){
 async function bind(r,on){
   const v=await api('resource/bind_unit_driver',{resourceId:r.driver[0],driverId:r.driver[1],unitId:r.uid,time:on?r.a:r.b,mode:on?1:0});
   if(Array.isArray(v)||Object.keys(v).length)throw Error('Neočekivan odgovor na upis.');
+}
+function describeHistory(r,h){
+  const events=h.get(r.driver.join('/'))||[];
+  const start=events.some(e=>e.t===r.a&&e.u===r.uid);
+  const end=events.some(e=>e.t===r.b&&e.u===0);
+  return 'Dodela u '+r.cells[2]+': '+(start?'pronađena':'nije pronađena')+
+    '. Odjava u '+r.cells[3]+': '+(end?'pronađena':'nije pronađena')+
+    (start&&end?'. Postoji i sukob u istoriji.':'.');
+}
+async function verifyWritten(r){
+  let h=await history(resources,r.b);
+  if(classify(r,h)==='Već upisano')return;
+  await new Promise(resolve=>setTimeout(resolve,1200));
+  h=await history(resources,r.b);
+  if(classify(r,h)!=='Već upisano')throw Error(describeHistory(r,h));
 }
 async function writePlan(){
   const jobs=plan.filter(r=>r.status==='Spremno');
@@ -479,7 +495,7 @@ async function writePlan(){
       if(state==='Već upisano'){r.status=state;continue;}
       if(state!=='Spremno')throw Error(state);
       await bind(r,true);await bind(r,false);
-      if(classify(r,await history(resources,r.b))!=='Već upisano')throw Error('Istorija ne potvrđuje obe granice.');
+      await verifyWritten(r);
       r.status='Potvrđeno';
     }catch(e){r.status='Za proveru: '+e.message;throw Error('Zaustavljeno na redu '+r.number+'. '+e.message+' Moguć delimičan upis. Izvezi pregled i proveri istoriju.');}
   }
