@@ -441,10 +441,13 @@ function classify(r,h){
   }
   return exact?'Već upisano':'Spremno';
 }
+function planHistoryEnd(){
+  return plan.reduce((end,r)=>r.inputStatus==='Učitan'?Math.max(end,r.b):end,0);
+}
 async function checkPlan(){
   checked=false;note('Čitam objekte i istoriju…');
   const c=await catalog(), good=plan.filter(r=>r.inputStatus==='Učitan');
-  const h=good.length?await history(c.ids,Math.max(...good.map(r=>r.b))):new Map();
+  const h=good.length?await history(c.ids,planHistoryEnd()):new Map();
   const groups=new Map();
   for(const r of good){
     const [unit,name]=r.cells, u=c.units.get(unit),d=c.drivers.get(name);
@@ -474,28 +477,35 @@ function describeHistory(r,h){
     '. Odjava u '+r.cells[3]+': '+(end?'pronađena':'nije pronađena')+
     (start&&end?'. Postoji i sukob u istoriji.':'.');
 }
-async function verifyWritten(r){
-  let h=await history(resources,r.b);
-  if(classify(r,h)==='Već upisano')return;
-  await new Promise(resolve=>setTimeout(resolve,1200));
-  h=await history(resources,r.b);
-  if(classify(r,h)!=='Već upisano')throw Error(describeHistory(r,h));
+async function verifyWritten(r,historyEnd){
+  const waits=[0,1200,2500,5000,10000];
+  let h;
+  for(const [index,delay] of waits.entries()){
+    if(delay){
+      note('Red '+r.number+' · čekam potvrdu istorije ('+(index+1)+'/'+waits.length+'). Grupni upis je u toku.');
+      await new Promise(resolve=>setTimeout(resolve,delay));
+    }
+    h=await history(resources,historyEnd);
+    if(classify(r,h)==='Već upisano')return;
+  }
+  throw Error(describeHistory(r,h));
 }
 async function writePlan(){
   const jobs=plan.filter(r=>r.status==='Spremno');
   if(!checked||!jobs.length||!confirm('Upisati '+jobs.length+' intervala? Zona: '+$('zone').value))return;
   checked=false;const c=await catalog();
   if(c.ids.length!==resources.length||c.ids.some(id=>!resources.includes(id)))throw Error('Resursi su promenjeni. Ponovi proveru.');
+  const historyEnd=planHistoryEnd();
   for(const [index,r] of jobs.entries()){
     note('Obrada '+(index+1)+'/'+jobs.length+' · red '+r.number);
     try{
       const u=c.units.get(r.cells[0]),d=c.drivers.get(r.cells[1]);
       if(u?.length!==1||u[0]!==r.uid||d?.length!==1||d[0].join('/')!==r.driver.join('/'))throw Error('Objekti su promenjeni.');
-      const state=classify(r,await history(resources,r.b));
+      const state=classify(r,await history(resources,historyEnd));
       if(state==='Već upisano'){r.status=state;continue;}
       if(state!=='Spremno')throw Error(state);
       await bind(r,true);await bind(r,false);
-      await verifyWritten(r);
+      await verifyWritten(r,historyEnd);
       r.status='Potvrđeno';
     }catch(e){r.status='Za proveru: '+e.message;throw Error('Zaustavljeno na redu '+r.number+'. '+e.message+' Moguć delimičan upis. Izvezi pregled i proveri istoriju.');}
   }
