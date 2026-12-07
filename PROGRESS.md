@@ -1,3 +1,7 @@
+# Dijagnostika prijave · 07.12.2026.
+
+Verzija 364f66b proverava /health posle greške lokalnog zahteva. Dugme za rezervnu prijavu koristi zvanični Wialon komunikacioni okvir. Parsiranje parametara u PowerShell pokretaču koristi IndexOf umesto preopterećenog Split. Pokretač vraća HTTP 500 pri internoj grešci. Provereni su odgovor /health i prijava sa namerno nevažećim tokenom kroz Chromium i PowerShell 7 do stvarnog Hosting API-ja. Rezultat je greška 4 WRONG_TOKEN_LENGTH. Uzrok na konkretnom Windows računaru nije potvrđen. Prijava na korisnički nalog i upis nisu izvršeni.
+
 # Prijava preko lokalnog pokretača · 07.12.2026.
 
 HTML i Otvori_Almaks.cmd (3c4b7ad) koriste lokalnu HTTP adresu i kontrolisan server-side POST do Hosting endpointa. Excel ostaje u pregledaču. Kod pokretača ograničava adresu slušanja, Host, Origin, zaglavlje aplikacije, veličinu zahteva i dostupne metode. U Chromium-u sa lokalnim PowerShell 7 procesom i stvarnim Wialon API-jem probna prijava sa namerno nevažećim tokenom vratila je HTTP 200 i API kod 4 (WRONG_TOKEN_LENGTH). Prijava sa važećim tokenom, upis i dvoklik na Windowsu ostaju za proveru na ciljnoj mašini.
