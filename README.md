@@ -1,4 +1,8 @@
-# Almaks · Dodela vozača
+# Almaks · Dodela vozača u pregledaču
+
+Preuzmi Almaks_Dodela_vozaca.html i otvori ga u Chrome-u ili Edge-u. Šablon i AI prompt nalaze se u samoj aplikaciji. Učitavanje Excela radi lokalno. Za prijavu i istoriju potreban je internet. Ako prijavu blokira politika pregledača za lokalne fajlove, otvori odeljak „Pokretanje za API vezu“. Sačuvaj ponuđeni Windows pokretač pored HTML fajla i pokreni ga. Isti HTML tada se otvara preko lokalne adrese, a API koristi Wialon komunikacioni okvir. Pri postavljanju na interni web server dovoljan je HTML fajl.
+
+## Prethodna desktop verzija
 
 Lokalna Windows aplikacija za uvoz završenih smena iz Excela, pregled plana, grupni upis istorijskih dodela i proveru upisanih događaja u Wialon Hostingu.
 
