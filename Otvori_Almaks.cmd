@@ -41,6 +41,10 @@ function Route($stream) {
         $headers[$line.Substring(0,$k).ToLowerInvariant()]=$line.Substring($k+1).Trim()
     }
     if ($headers['host'] -ne "127.0.0.1:$port") { Reply $stream '403 Forbidden' 'text/plain' @(); return }
+    if ($first -match '^GET /health HTTP/1[.][01]$') {
+        Reply $stream '200 OK' 'text/plain' ([Text.Encoding]::ASCII.GetBytes('almaks-local-v2'))
+        return
+    }
     if ($first -match '^GET / HTTP/1[.][01]$') { Reply $stream '200 OK' 'text/html; charset=utf-8' $html; return }
     if ($first -notmatch '^POST /api HTTP/1[.][01]$' -or $headers['origin'] -ne $base -or $headers['x-almaks-app'] -ne 'dodele' -or $headers.ContainsKey('transfer-encoding')) {
         Reply $stream '403 Forbidden' 'text/plain' @(); return
@@ -51,9 +55,11 @@ function Route($stream) {
     if ($reader.ReadBlock($chars,0,$length) -ne $length) { return }
     $fields=@{}
     foreach ($pair in (-join $chars).Split('&')) {
-        $parts=$pair.Split(@('='),2)
-        if ($parts.Length -ne 2 -or $parts[0] -notin @('svc','params','sid') -or $fields.ContainsKey($parts[0])) { Reply $stream '400 Bad Request' 'text/plain' @(); return }
-        $fields[$parts[0]]=[Net.WebUtility]::UrlDecode($parts[1])
+        $equal=$pair.IndexOf('=')
+        if ($equal -lt 1) { Reply $stream '400 Bad Request' 'text/plain' @(); return }
+        $key=$pair.Substring(0,$equal)
+        if ($key -cnotin @('svc','params','sid') -or $fields.ContainsKey($key)) { Reply $stream '400 Bad Request' 'text/plain' @(); return }
+        $fields[$key]=[Net.WebUtility]::UrlDecode($pair.Substring($equal+1))
     }
     if ($fields['svc'] -cnotin $methods -or !$fields.ContainsKey('params')) { Reply $stream '400 Bad Request' 'text/plain' @(); return }
     $content=[Net.Http.StringContent]::new((-join $chars),[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
@@ -75,6 +81,10 @@ try {
             $client.ReceiveTimeout=3000
             $client.SendTimeout=5000
             Route $client.GetStream()
-        } catch { } finally { $client.Dispose() }
+        } catch {
+            $kind=$_.Exception.GetBaseException().GetType().Name
+            Write-Host "Lokalna obrada zahteva: $kind"
+            try { Reply $client.GetStream() '500 Internal Server Error' 'text/plain' @() } catch {}
+        } finally { $client.Dispose() }
     }
 } finally { $listener.Stop(); $http.Dispose() }
