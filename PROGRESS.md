@@ -1,7 +1,11 @@
-# Stanje razvoja · 07.12.2026.
+# Stanje razvoja · 07.12.2026. · development
 
-Cilj je uvoz rasporeda i provera dodela vozača preko Wialon Hosting API-ja.
+Cilj je grupni upis istorijskih dodela vozača iz pripremljenog Excela.
 
-Na grani development commit 64a3eed dodaje komponentu za pripremu Excela sa četiri zaglavlja, primerom i promptom za kopiranje. Prošla je proveru JavaScript sintakse. Test u pregledaču nije izvršen jer instalacija Chromium-a nema izvršni fajl. API upis nije testiran.
+Implementirana je lokalna aplikacija za Windows sa XLSX uvozom, šablonom, AI promptom, mapiranjem tačnih naziva, proverom plana, potvrdom grupnog upisa, proverom oba događaja, CSV izvozom i odjavom. Polazna razvojna revizija je 86d9e19. Prethodna zasebna HTML aplikacija nije dostupna za poređenje.
 
-Sledeće: preuzeti aktuelni izvor postojeće aplikacije, proveriti njen parser, povezati komponentu na ekranu uvoza i proveriti stvarni XLSX. Za istorijske upise tumačiti lokalno vreme prema zoni rasporeda i pravilima letnjeg vremena za datum dodele. Proveriti nepostojeće i dvostruko lokalno vreme pri promeni sata.
+Prošlo je sedam automatizovanih testova sa stvarnim probnim XLSX fajlovima i simuliranim API-jem. Pokrivene su sezonske razlike i prelazi sata, zaglavlja, preklapanja, postojeći i delimični upis i obrada sesije. Provera sintakse app.py i engine.py je prošla.
+
+Grafički test nije mogao da se izvrši jer okruženje nema dostupan ekran. Prethodni pokušaj testa JS komponente takođe nije izvršen zbog nedostupnog Chromium-a. Lokalni desktop ekran koristi isti tekst prompta. Nisu proverene stvarne dozvole, trajanje čitanja istorije, Windows pokretač i upis na živom Wialon nalogu.
+
+Sledeće: Windows provera i jedna odobrena testna dodela sa nezavisnom proverom u istoriji. Upoznati operatera sa mogućim delimičnim upisom kod timeout-a. Nije produkciono objavljeno.

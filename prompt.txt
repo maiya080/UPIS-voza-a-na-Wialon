@@ -1,0 +1,11 @@
+Od priložene tabele napravi Excel fajl (.xlsx) za uvoz dodela vozača. Vrati fajl za preuzimanje.
+
+Na prvom radnom listu stavi u prvi red ova četiri zaglavlja tačno kako su napisana: Vozilo | Vozač | Početak dodele | Kraj dodele. Znak | ovde razdvaja nazive kolona.
+
+Svaki sledeći red predstavlja jednu dodelu jednog vozača jednom vozilu. Prepiši oznaku vozila i ime vozača tačno iz izvora, uključujući dijakritiku i vodeće nule.
+
+Početak i kraj upiši kao tekst u izvornom lokalnom vremenu, u formatu DD.MM.GGGG HH:MM:SS. Ne menjaj vremensku zonu i ne preračunavaj vreme u UTC. Ako izvor navodi sat i minut, upiši 00 za sekunde. Kraj mora biti posle početka.
+
+Koristi samo podatke iz izvora. Ako nedostaje podatak, datum ima dvosmislen redosled dana i meseca, podaci mešaju različite vremenske zone ili je interval dvosmislen, izdvoji broj izvornog reda i razlog u poruci uz fajl. Ne nagađaj i ne uključuj takav red u uvoz.
+
+Prijavi identične duplikate i preklapanja dodela istog vozila ili vozača u poruci uz fajl. Ne rešavaj ih samostalno. Bez formula, spojenih ćelija, naslova iznad zaglavlja i dodatnih kolona.
