@@ -1,3 +1,7 @@
+# Provera posle upisa · 07.12.2026.
+
+Na korisničkom snimku red 2 je već upisan, a obrada je stala na redu 3 posle odgovora na oba zahteva. Stvarni događaji za taj red nisu dostupni u snimku. Čitanje sada traži i narednu sekundu, dok poređenje i dalje završava tačno na kraju intervala. Posle neusaglašenosti jednom se ponavlja samo čitanje, a status navodi da li su pronađeni dodela i odjava. Četiri simulirane provere obuhvataju potvrđen interval, kasnije vidljivu odjavu, izostalu odjavu i oba izostala događaja. Na korisničkom nalogu nije vršen dodatni upis.
+
 # Dijagnostika prijave · 07.12.2026.
 
 Verzija 364f66b proverava /health posle greške lokalnog zahteva. Dugme za rezervnu prijavu koristi zvanični Wialon komunikacioni okvir. Parsiranje parametara u PowerShell pokretaču koristi IndexOf umesto preopterećenog Split. Pokretač vraća HTTP 500 pri internoj grešci. Provereni su odgovor /health i prijava sa namerno nevažećim tokenom kroz Chromium i PowerShell 7 do stvarnog Hosting API-ja. Rezultat je greška 4 WRONG_TOKEN_LENGTH. Uzrok na konkretnom Windows računaru nije potvrđen. Prijava na korisnički nalog i upis nisu izvršeni.
