@@ -333,8 +333,8 @@ async function importFile(){
   if(!staged.length)throw Error('Plan nema dodela.');
   plan=staged;fileReady=true;note('Excel je učitan. Za poređenje sa istorijom klikni „Proveri plan“.');
 }
-let frame, bridgeReady, requestId=0;
 let useBridge=false;
+let frame, bridgeReady, requestId=0;
 const pending=new Map(), bridgeURL=origin+'/wialon/post.html';
 window.addEventListener('message',e=>{
   if(e.origin!==origin||!frame||e.source!==frame.contentWindow||typeof e.data!=='string')return;
@@ -362,11 +362,10 @@ function connectBridge(){
 async function api(svc,params={}){
   const body=new URLSearchParams({svc,params:JSON.stringify(params)});if(sid)body.set('sid',sid);
   let value;
-  if(location.hostname==='127.0.0.1' && location.hash==='#local-api'){
   if(location.hostname==='127.0.0.1' && location.hash==='#local-api' && !useBridge){
+    let response;
     try{
       response=await fetch('/api',{method:'POST',headers:{'X-Almaks-App':'dodele'},body,credentials:'omit',redirect:'error',signal:AbortSignal.timeout(32000)});
-    }catch{throw Error('Lokalni pokretač ne odgovara. Proveri da li je njegov prozor otvoren.');}
     }catch(e){
       if(svc==='token/login')$('alt').hidden=false;
       let health='';
@@ -382,6 +381,7 @@ async function api(svc,params={}){
       const where=response.status===502?'Veza pokretača sa Wialonom nije uspela':'Lokalni pokretač je odbio ili prekinuo zahtev';
       throw Error(where+' (HTTP '+response.status+').');
     }
+    value=await response.json();
   }else if(location.protocol==='file:'){
     try{
       const res=await fetch(endpoint,{method:'POST',body,credentials:'omit',redirect:'error',signal:AbortSignal.timeout(25000)});
@@ -495,13 +495,13 @@ $('save').onclick=()=>{
  }).join(';')).join('\r\n');download('\uFEFF'+csv,'Pregled_dodela.csv','text/csv;charset=utf-8');
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('copied').textContent='Prompt je kopiran.';}catch{$('prompt').select();$('copied').textContent='Pritisni Ctrl+C da kopiraš označeni tekst.';}};
-$('login').onclick=()=>action(async()=>{
 $('alt').onclick=()=>{
   if(busy||sid)return;
   useBridge=true;$('alt').hidden=true;
   $('account').textContent='Izabrana direktna Wialon veza.';
   note('Unesi token i klikni „Poveži se“. Ova prijava koristi Wialon komunikacioni okvir.');
 };
+$('login').onclick=()=>action(async()=>{
  if(location.protocol==='file:'){
    note('Proveravam dostupnost veze bez tokena…');
    try{
